@@ -376,6 +376,17 @@ function checkTaskCompletions() {
         const msg = buildDoneSpeech(id, prev[finishedIds[0]]);
         speakNotice(msg);
         showToast('🔔 ' + msg);
+        fetch('/api/debug/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: id,
+            finishedIds,
+            prevKeys: Object.keys(prev),
+            curKeys: Object.keys(cur),
+            msg
+          })
+        }).catch(() => {});
       }
     }
     prevActiveMaps[id] = cur;

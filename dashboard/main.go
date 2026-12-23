@@ -134,6 +134,7 @@ func main() {
 	if _, err := os.Stat(filepath.Join(baseDir, "index.html")); err != nil {
 		baseDir, _ = os.Getwd()
 	}
+	initDebugLog(baseDir)
 	homeDir, _ = os.UserHomeDir()
 
 	curPath := os.Getenv("PATH")
@@ -228,6 +229,21 @@ func main() {
 		case refreshCh <- struct{}{}:
 		default:
 		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	mux.HandleFunc("/api/debug/tts", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			http.Error(w, "Bad Request", http.StatusBadRequest)
+			return
+		}
+		body["remote"] = r.RemoteAddr
+		appendDebugLog("TTS_FIRE", body)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
 

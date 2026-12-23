@@ -10,6 +10,7 @@ __pycache__/
 
 # Runtime logs & local cache data
 dashboard/server.log
+dashboard/activity_debug.log*
 dashboard/quota_cache.json
 dashboard/deepseek_history.json
 

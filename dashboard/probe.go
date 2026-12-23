@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,8 +20,6 @@ type ConvInfo struct {
 	Title      string `json:"title,omitempty"`
 	AgeSeconds int    `json:"ageSeconds"`
 }
-
-var pbTitleRe = regexp.MustCompile(`title:"([^"]+)"`)
 
 func fmtAgo(seconds *float64) string {
 	if seconds == nil {
@@ -184,103 +181,6 @@ func inspectCodexConversations(home string, now float64) ([]ConvInfo, *float64) 
 				Title:      string(runes),
 				AgeSeconds: int(*effAge),
 			})
-		}
-	}
-	return active, latestAge
-}
-
-func readAntigravityTitle(home, cid string) string {
-	pb := filepath.Join(home, ".gemini", "antigravity", "annotations", cid+".pbtxt")
-	b, err := os.ReadFile(pb)
-	if err != nil {
-		return ""
-	}
-	if len(b) > 512 {
-		b = b[:512]
-	}
-	if m := pbTitleRe.FindSubmatch(b); len(m) == 2 {
-		return strings.TrimSpace(string(m[1]))
-	}
-	return ""
-}
-
-func inspectAntigravityConversations(home string, now float64) ([]ConvInfo, *float64) {
-	brain := filepath.Join(home, ".gemini", "antigravity", "brain")
-	active := []ConvInfo{}
-	var latestAge *float64
-
-	entries, err := os.ReadDir(brain)
-	if err != nil {
-		return active, latestAge
-	}
-
-	type candidate struct {
-		mt    float64
-		cid   string
-		tpath string
-	}
-	var cands []candidate
-	for _, e := range entries {
-		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
-			continue
-		}
-		tp := filepath.Join(brain, e.Name(), ".system_generated", "logs", "transcript.jsonl")
-		if st, err := os.Stat(tp); err == nil {
-			cands = append(cands, candidate{
-				mt:    float64(st.ModTime().UnixNano()) / 1e9,
-				cid:   e.Name(),
-				tpath: tp,
-			})
-		}
-	}
-	sort.Slice(cands, func(i, j int) bool { return cands[i].mt > cands[j].mt })
-	if len(cands) > 15 {
-		cands = cands[:15]
-	}
-
-	for _, c := range cands {
-		title := readAntigravityTitle(home, c.cid)
-		if title == "" {
-			continue
-		}
-		age := now - c.mt
-		if latestAge == nil || age < *latestAge {
-			v := age
-			latestAge = &v
-		}
-		lines, err := readTailBytes(c.tpath, 131072)
-		if err != nil {
-			continue
-		}
-		var parsed []map[string]any
-		for _, l := range lines {
-			var obj map[string]any
-			if json.Unmarshal([]byte(l), &obj) == nil {
-				parsed = append(parsed, obj)
-			}
-		}
-		if len(parsed) == 0 {
-			continue
-		}
-		last := parsed[len(parsed)-1]
-		st, _ := last["status"].(string)
-		tp, _ := last["type"].(string)
-		hasToolCalls := last["tool_calls"] != nil
-		if trunc, ok := last["truncated_fields"].([]any); ok {
-			for _, f := range trunc {
-				if f == "tool_calls" {
-					hasToolCalls = true
-				}
-			}
-		}
-		prevRunning := len(parsed) >= 2 && parsed[len(parsed)-2]["status"] == "RUNNING" && age <= 60
-		isRunning := ((st == "RUNNING" || st == "PENDING" || st == "WAITING") && age <= 300) ||
-			(tp == "PLANNER_RESPONSE" && hasToolCalls && age <= 300) ||
-			(tp == "SYSTEM_MESSAGE" && age <= 60) ||
-			(tp != "PLANNER_RESPONSE" && tp != "SYSTEM_MESSAGE" && age <= 300) ||
-			prevRunning
-		if isRunning {
-			active = append(active, ConvInfo{ID: c.cid, Title: title, AgeSeconds: int(age)})
 		}
 	}
 	return active, latestAge
