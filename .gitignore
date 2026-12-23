@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Go build binary
+dashboard/agent-quota-server
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Runtime logs & local cache data
+dashboard/server.log
+dashboard/quota_cache.json
+dashboard/deepseek_history.json
+
+# Android build intermediates & signature metadata
+android/build/
+*.idsig

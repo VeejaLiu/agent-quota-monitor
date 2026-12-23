@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#05070A" />
+  <title>Agent 副屏</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="app-root">
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">Agent 副屏</h1>
+
+        <span id="working-pill" class="pill pill-idle">
+          <span id="working-dot" class="dot dot-sm bg-slate"></span>
+          <span id="working-text">-- 工作中</span>
+        </span>
+
+        <button id="header-alert-pill" onclick="openCriticalAlert()" class="pill pill-alert-red" style="display:none;">
+          <span id="header-alert-dot" class="dot dot-sm bg-red dot-pulse-red"></span>
+          <span id="header-alert-text"></span>
+        </button>
+
+        <span id="live-clock" class="live-clock">--:--:--</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-wakelock" class="action-btn" onclick="toggleWakeLock()">
+          <span id="wakelock-dot" class="dot dot-sm bg-slate"></span>
+          <span id="wakelock-text">常亮: 关</span>
+        </button>
+
+        <button id="btn-refresh" class="action-btn" onclick="triggerRefresh()">
+          <svg id="refresh-icon" style="width:13px;height:13px;color:#CBD5E1;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>刷新</span>
+        </button>
+
+        <button id="btn-settings" class="action-btn" onclick="openSettings()">
+          <span>⚙ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="cards-grid" class="cards-grid"></section>
+
+    <div id="detail-overlay" class="detail-overlay hidden" onclick="closeDetail(event)">
+      <div class="detail-drawer" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="detail-dot" class="dot bg-emerald"></span>
+            <h3 id="detail-title" style="margin:0;font-size:14px;font-weight:700;color:#F3F4F6;">Agent 详情</h3>
+            <span id="detail-status" class="status-tag tag-working">工作中</span>
+          </div>
+          <button onclick="closeDetail()" style="background:transparent;border:none;color:#94A3B8;cursor:pointer;padding:4px;">✕</button>
+        </div>
+        <div id="detail-content" style="margin-bottom:12px;"></div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+          <button class="drawer-btn drawer-btn-primary" onclick="refreshSingleNode()">刷新数据</button>
+          <button class="drawer-btn drawer-btn-close" onclick="closeDetail()">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-overlay" class="detail-overlay hidden" onclick="closeSettings(event)">
+      <div class="detail-drawer" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:14px;font-weight:700;color:#F3F4F6;">显示设置</h3>
+          <button onclick="closeSettings()" style="background:transparent;border:none;color:#94A3B8;cursor:pointer;padding:4px;">✕</button>
+        </div>
+        <div id="settings-body" style="margin-bottom:12px;"></div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+          <button class="drawer-btn drawer-btn-close" onclick="closeSettings()">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast">已更新</div>
+  </div>
+
+  <script src="/static/render.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
