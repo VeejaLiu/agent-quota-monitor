@@ -248,7 +248,7 @@ func inspectAntigravityConversations(home string, now float64) ([]ConvInfo, *flo
 			v := age
 			latestAge = &v
 		}
-		lines, err := readTailBytes(c.tpath, 8192)
+		lines, err := readTailBytes(c.tpath, 131072)
 		if err != nil {
 			continue
 		}
@@ -276,6 +276,7 @@ func inspectAntigravityConversations(home string, now float64) ([]ConvInfo, *flo
 		prevRunning := len(parsed) >= 2 && parsed[len(parsed)-2]["status"] == "RUNNING" && age <= 60
 		isRunning := ((st == "RUNNING" || st == "PENDING" || st == "WAITING") && age <= 300) ||
 			(tp == "PLANNER_RESPONSE" && hasToolCalls && age <= 300) ||
+			(tp == "SYSTEM_MESSAGE" && age <= 60) ||
 			(tp != "PLANNER_RESPONSE" && tp != "SYSTEM_MESSAGE" && age <= 300) ||
 			prevRunning
 		if isRunning {
