@@ -10,12 +10,12 @@ import (
 )
 
 var (
-	grokConvIDRe = regexp.MustCompile(`"conversationId":"([^"]+)"`)
-	grokGenRe    = regexp.MustCompile(`"generationUUID":"([^"]+)"`)
-	grokReqIDRe  = regexp.MustCompile(`"requestId":"([^"]+)"`)
-	grokOrigIDRe = regexp.MustCompile(`"originalRequestId":"([^"]+)"`)
-	grokTurnIDRe = regexp.MustCompile(`"turnId":"([^"]+)"`)
-	grokSessIDRe = regexp.MustCompile(`"sessionId":"([^"]+)"`)
+	grokConvIDRe = regexp.MustCompile(`"?conversationId"?:\s*"([^"]+)"`)
+	grokGenRe    = regexp.MustCompile(`"?generationUUID"?:\s*"([^"]+)"`)
+	grokReqIDRe  = regexp.MustCompile(`"?requestId"?:\s*"([^"]+)"`)
+	grokOrigIDRe = regexp.MustCompile(`"?originalRequestId"?:\s*"([^"]+)"`)
+	grokTurnIDRe = regexp.MustCompile(`"?turnId"?:\s*"([^"]+)"`)
+	grokSessIDRe = regexp.MustCompile(`"?sessionId"?:\s*"([^"]+)"`)
 )
 
 type grokSessionMeta struct {
@@ -68,11 +68,12 @@ func inspectGrokActivity(home string, now float64, grokOnline bool) map[string]a
 					}
 					continue
 				}
-				if strings.Contains(l, "turn-runner:") && (strings.Contains(l, "Request successful") ||
-					strings.Contains(l, "Request failed") ||
-					strings.Contains(l, "Request aborted") ||
-					strings.Contains(l, "Request cancelled") ||
-					strings.Contains(l, "Request canceled")) {
+				if (strings.Contains(l, "turn-runner:") || strings.Contains(l, "[managed_local_agent_retries]")) &&
+					(strings.Contains(l, "Request successful") ||
+						strings.Contains(l, "Request failed") ||
+						strings.Contains(l, "Request aborted") ||
+						strings.Contains(l, "Request cancelled") ||
+						strings.Contains(l, "Request canceled")) {
 					if rm := grokReqIDRe.FindStringSubmatch(l); len(rm) == 2 {
 						delete(activeTurns, rm[1])
 					}

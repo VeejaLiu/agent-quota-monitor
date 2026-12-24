@@ -196,6 +196,14 @@ func collectLocalActivity(home string) map[string]any {
 		strings.Contains(cmdBlob, "Codex (Aperitif") ||
 		strings.Contains(cmdBlob, "/bin/codex ")
 	codexConvs, codexAge := inspectCodexConversations(home, now)
+	codexMap := map[string]string{}
+	codexDiag := map[string]map[string]any{}
+	for _, cc := range codexConvs {
+		codexMap[cc.ID] = cc.Title
+		codexDiag[cc.ID] = map[string]any{"age": cc.AgeSeconds, "project": cc.Project}
+	}
+	trackActiveTransitions("codex", codexMap, codexDiag)
+
 	cState, cLabel := "stopped", "未运行"
 	if len(codexConvs) > 0 {
 		cState, cLabel = "working", "工作中"
