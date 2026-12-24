@@ -99,7 +99,7 @@ func inspectCodexConversations(home string, now float64) ([]ConvInfo, *float64) 
 	}
 
 	raw := querySQLite(dbPath,
-		"SELECT id, replace(replace(coalesce(title,''), char(10), ' '), char(9), ' '), coalesce(rollout_path,''), coalesce(updated_at_ms,0), coalesce(cwd,'') "+
+		"SELECT id, replace(replace(coalesce(NULLIF(trim(name),''), title, ''), char(10), ' '), char(9), ' '), coalesce(rollout_path,''), coalesce(updated_at_ms,0), coalesce(cwd,'') "+
 			"FROM threads WHERE archived=0 AND (thread_source IS NULL OR thread_source='user') AND attached_thread_parent_id IS NULL "+
 			"ORDER BY updated_at_ms DESC LIMIT 10;")
 	if raw == "" {
